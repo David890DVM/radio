@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Costa Inc Corp - Prototipo App Web</title>
+  <style>
+    /* Reset ligero */
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter, system-ui, Arial, Helvetica, sans-serif}
+    body{background:linear-gradient(180deg,#0f172a 0%,#071029 100%);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .app{width:380px;height:800px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:22px;overflow:hidden;box-shadow:0 10px 40px rgba(2,6,23,0.7);position:relative}
+
+    /* Splash */
+    .splash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent)}
+    .splash img{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(0,0,0,0.6));}
+    .splash h1{margin-top:18px;font-size:18px;letter-spacing:0.6px}
+    .loader{margin-top:18px;height:6px;width:180px;background:rgba(255,255,255,0.06);border-radius:6px;overflow:hidden}
+    .loader > i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#00ffb3,#00a0ff);transform:skewX(-10deg);animation:loading 2s linear infinite}
+    @keyframes loading{0%{transform:translateX(-100%) skewX(-10deg)}100%{transform:translateX(300%) skewX(-10deg)}}
+
+    /* Header */
+    header{height:62px;display:flex;align-items:center;padding:8px 14px;gap:8px}
+    .avatar{width:44px;height:44px;border-radius:10px;background:linear-gradient(180deg,#3b82f6,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .title{flex:1}
+    .title h2{font-size:16px}
+    .title p{font-size:12px;color:rgba(230,238,248,0.6)}
+
+    /* Main content */
+    .main{padding:12px;display:flex;flex-direction:column;gap:12px;height:calc(800px - 62px - 72px);overflow:auto}
+
+    /* Login / Signup modal */
+    .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#071428;padding:18px;border-radius:12px;box-shadow:0 10px 40px rgba(2,6,23,0.7);z-index:40;width:340px}
+    .modal h3{margin-bottom:10px}
+    .field{margin-bottom:8px}
+    .field label{display:block;font-size:12px;margin-bottom:6px;color:rgba(230,238,248,0.75)}
+    .field input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:inherit}
+    .actions{display:flex;gap:8px;margin-top:10px}
+    .btn{flex:1;padding:10px;border-radius:10px;border:none;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,#06b6d4,#3b82f6);color:#051125;font-weight:700}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+
+    /* Bottom Nav */
+    nav.bottom{height:72px;position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.35));display:flex;align-items:center;justify-content:space-around;padding:12px}
+    .tab{display:flex;flex-direction:column;align-items:center;gap:6px;color:rgba(230,238,248,0.6);font-size:12px;cursor:pointer}
+    .tab.active{color:#00f0b0}
+
+    /* Chat */
+    .chat{display:flex;flex-direction:column;height:100%;gap:8px}
+    .messages{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+    .msg{max-width:75%;padding:8px 10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));align-self:flex-start}
+    .msg.me{align-self:flex-end;background:linear-gradient(180deg,rgba(0,240,176,0.12),rgba(0,160,255,0.06));}
+    .composer{display:flex;gap:8px;padding:6px}
+    .composer input{flex:1;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+    .composer button{padding:8px 10px;border-radius:10px;border:none;background:#06b6d4;color:#052233}
+
+    /* Radio player (3D style) */
+    .radio-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));box-shadow:inset 0 -6px 30px rgba(0,0,0,0.4)}
+    .disc{width:170px;height:170px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;transform-style:preserve-3d;perspective:600px}
+    .disc .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,#00ffb3,#00a0ff,#ff6aa3,#ffd166);filter:blur(12px);opacity:0.13}
+    .disc .center{width:120px;height:120px;border-radius:50%;background:#071428;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 20px 50px rgba(2,6,23,0.6);transform:translateZ(40px)}
+    .center img{width:100%;height:100%;object-fit:cover}
+    .controls{display:flex;gap:12px;align-items:center}
+    .play{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#06b6d4,#3b82f6);box-shadow:0 10px 20px rgba(3,7,18,0.6);font-weight:800;font-size:18px}
+    .meta{font-size:13px;color:rgba(230,238,248,0.85);text-align:center}
+    .volume{width:120px}
+
+    /* Office & Colaboradores simple cards */
+    .card{padding:12px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent)}
+    .team{display:flex;flex-direction:column;gap:8px}
+    .person{display:flex;gap:8px;align-items:center}
+    .person img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+
+    /* small helpers */
+    .muted{color:rgba(230,238,248,0.6);font-size:12px}
+
+    /* Responsive for narrow */
+    @media(min-width:700px){body{background:#081026} .app{width:420px;height:860px}}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- Splash -->
+    <div class="splash" id="splash">
+      <!-- logo file name: put "https://i.ibb.co/6Jb8JpLT/Black-and-White-Modern-Streetwear-Sport-Logo.png" in same folder -->
+      <img src="LOGO COSTA INC CORP SIN FONDO.png" alt="Logo Costa" id="splashLogo"/>
+      <h1>Costa Inc Corp — App</h1>
+      <div class="loader"><i></i></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+      <div class="avatar" id="miniAvatar">CV</div>
+      <div class="title"><h2 id="usuarioNombre">Bienvenido</h2><p id="usuarioEmail" class="muted">Inicia sesión o crea una cuenta</p></div>
+      <div style="width:40px"></div>
+    </header>
+
+    <!-- Main content area -->
+    <div class="main" id="main">
+
+      <!-- Chat view -->
+      <div id="view-chat" class="view chat" style="display:none">
+        <div class="card"><strong>Chat público</strong><p class="muted">Mensajes guardados localmente (demo)</p></div>
+        <div class="messages" id="messages"></div>
+        <div class="composer">
+          <input id="chatInput" placeholder="Escribe un mensaje..." />
+          <input type="file" id="chatFile" accept="image/*,video/*,audio/*" style="display:none" />
+          <button id="sendBtn">Enviar</button>
+        </div>
+      </div>
+
+      <!-- Radio view -->
+      <div id="view-radio" class="view radio" style="display:none">
+        <div class="radio-card">
+          <div class="disc">
+            <div class="ring"></div>
+            <div class="center"><img id="stationArt" src="https://i.ibb.co/6Jb8JpLT/Black-and-White-Modern-Streetwear-Sport-Logo.png" alt="art"/></div>
+          </div>
+          <div class="meta">
+            <div id="metaTitle">— Conectando —</div>
+            <div id="metaArtist" class="muted">Stream: Costa Radio</div>
+          </div>
+
+          <div class="controls">
+            <div class="play" id="playBtn">►</div>
+            <div class="volume">
+              <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8" />
+            </div>
+          </div>
+
+          <div class="muted">Fuente de audio: stream.zeno.fm/9mzhnxawguouv</div>
+        </div>
+      </div>
+
+      <!-- Office view -->
+      <div id="view-office" class="view" style="display:none">
+        <div class="card">
+          <h3>Oficina</h3>
+          <p class="muted">Corporacion Costa Victoria SRL (COSTA INC CORP) Centro de Ayuda de la empresa y contactos. Empresa de Tecnologia de la informacion y comunicacion TIC's. Dueño, Fundador Y Precidente David Villegas Mendieta, Vicepresidente Fernando Alvarez Sanchez Y Vocero de la empresa Sergio Parra Lopez/ España.</p>
+          <ul class="muted">
+            <li>Dirección: Sabana Oeste, San Jose Costa Rica, nuestra segunda sede en Cariari, Pococi, Limon proximanete y sede tres internacional España, Vitoria.</li>
+            <li>Contacto: gestiongrupo.cr1@gmail.com proximanente oficinacenter@costainccorp.com</li>
+            <li>Teléfono: +506 86758622</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Colaboradores view -->
+      <div id="view-team" class="view" style="display:none">
+        <div class="card">
+          <h3>Colaboradores</h3>
+          <div class="team" id="teamList">
+            <!-- Personas se agregan desde JS -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom nav -->
+    <nav class="bottom">
+      <div class="tab" data-target="chat" id="tab-chat">💬<span>Chat</span></div>
+      <div class="tab active" data-target="radio" id="tab-radio">📻<span>Radio</span></div>
+      <div class="tab" data-target="office" id="tab-office">🏢<span>Oficina</span></div>
+      <div class="tab" data-target="team" id="tab-team">👥<span>Colaboradores</span></div>
+    </nav>
+
+    <!-- Hidden audio element -->
+    <audio id="streamAudio" crossorigin="anonymous"></audio>
+
+    <!-- Login/Signup modal -->
+    <div class="modal" id="authModal">
+      <h3 id="modalTitle">Crear cuenta</h3>
+      <div class="field"><label>Correo electrónico</label><input type="email" id="email" placeholder="ejemplo@correo.com"/></div>
+      <div class="field"><label>Nombre completo</label><input id="fullname" placeholder="Nombre Apellido"/></div>
+      <div class="field"><label>Fecha de nacimiento</label><input id="birth" type="date"/></div>
+      <div class="field"><label>Foto de perfil</label><input type="file" id="profileFile" accept="image/*"/></div>
+      <div class="actions"><button class="btn primary" id="createAccount">Crear</button><button class="btn ghost" id="closeAuth">Cancelar</button></div>
+      <div style="margin-top:8px;text-align:center"><small class="muted">Los datos se guardan localmente (demo)</small></div>
+    </div>
+
+  </div>
+
+  <script>
+    /* --- Estado simple --- */
+    const splash = document.getElementById('splash');
+    const authModal = document.getElementById('authModal');
+    const app = document.getElementById('app');
+    const views = {chat:document.getElementById('view-chat'), radio:document.getElementById('view-radio'), office:document.getElementById('view-office'), team:document.getElementById('view-team')};
+    const tabs = document.querySelectorAll('.tab');
+    const messagesEl = document.getElementById('messages');
+    const playBtn = document.getElementById('playBtn');
+    const audio = document.getElementById('streamAudio');
+    const volume = document.getElementById('volume');
+    const metaTitle = document.getElementById('metaTitle');
+    const metaArtist = document.getElementById('metaArtist');
+    const stationArt = document.getElementById('stationArt');
+    const teamList = document.getElementById('teamList');
+
+    const STREAM_URL = 'https://stream.zeno.fm/9mzhnxawguouv';
+
+    let currentTab = 'radio';
+
+    // splash corto
+    setTimeout(()=>{splash.style.display='none'; showTab('radio')},1600);
+
+    // Tab switching
+    tabs.forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.target)));
+    function showTab(name){currentTab=name; Object.keys(views).forEach(k=>views[k].style.display=(k===name?'flex':'none'));
+      tabs.forEach(x=>x.classList.toggle('active', x.dataset.target===name));
+    }
+
+    // Chat demo (localStorage)
+    function renderMessages(){messagesEl.innerHTML=''; const msgs=JSON.parse(localStorage.getItem('msgs'||'[]') || '[]'); msgs.forEach(m=>{
+      const d=document.createElement('div'); d.className='msg'+(m.me? ' me':''); d.innerHTML = `<div style="font-size:12px;color:rgba(230,238,248,0.8);margin-bottom:6px">${m.name||'Anon'}</div><div>${m.text || ''}${m.media? '<div style="margin-top:6px">'+m.media+'</div>':''}</div>`;
+      messagesEl.appendChild(d);
+    }); messagesEl.scrollTop = messagesEl.scrollHeight; }
+
+    document.getElementById('sendBtn').addEventListener('click',()=>{
+      const input = document.getElementById('chatInput'); if(!input.value) return; const msgs = JSON.parse(localStorage.getItem('msgs')||'[]'); msgs.push({name:localStorage.getItem('userName')||'Yo', text:input.value, me:true, ts:Date.now()}); localStorage.setItem('msgs', JSON.stringify(msgs)); input.value=''; renderMessages();
+    });
+
+    // Radio controls
+    playBtn.addEventListener('click', async ()=>{
+      if(audio.paused){
+        try{
+          audio.src = STREAM_URL;
+          audio.crossOrigin = 'anonymous';
+          await audio.play();
+          playBtn.textContent='❚❚';
+          metaTitle.textContent='Reproduciendo...';
+          // intentar leer metadatos -> por limitaciones CORS/ICY, mostramos fallback
+          tryFetchMetadata();
+        }catch(e){
+          alert('No se pudo reproducir la transmisión en este navegador. Prueba en dispositivo móvil o con otro navegador.');
+        }
+      }else{audio.pause(); playBtn.textContent='►'; metaTitle.textContent='— Pausado —';}
+    });
+    volume.addEventListener('input', ()=>{audio.volume = volume.value});
+
+    // metadata: intentar usar una petición proxy conocida no disponible en demo => mostramos mensaje informativo
+    async function tryFetchMetadata(){
+      metaTitle.textContent='Conectando metadatos...';
+      // Muchos streams no permiten CORS. Aquí mostramos un mensaje y sugerimos implementación con servidor.
+      setTimeout(()=>{
+        metaTitle.textContent='Costa Radio — Programación en vivo';
+        metaArtist.textContent='Emisión en línea';
+      },900);
+    }
+
+    // Equipo demo
+    const sampleTeam = [
+      {name:'DAVID VILLEGAS MENDIETA', role:'CEO', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png'},
+      {name:'FERNANDO ALVAREZ SANCHEZ', role:'VICEPRESIDENTE', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'SERGIO PARRA LOPEZ', role:'VOCERO', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'CHERLYN VILLAFUERTE', role:'JEFA DE MARKETING', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'DANIEL ALVAREZ', role:'SOCIO ESTRATEGICO', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'GABIERLA ALVAREZ', role:'JEFA DE CAPACITACION', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'JOSE BETETA UDIARTE', role:'JEFE DE LOGISTICA', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'EDWIN GARZON', role:'COLABORADOR', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'HANNIA HENDERSON', role:'COLABORADORA', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'RANDY GOMEZ ALEMAN', role:'COLABORADOR', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'ROSE ZUÑIGA ALVAREZ', role:'COLABORADORA', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'ELIETH SANCHEZ', role:'COLABORADORA', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'LUIS SILVA', role:'COLABORADOR TIC's', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'GUSTAVO ALEMAN', role:'COLABORADOR TIC's', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'},
+      {name:'ANDRES MOLINARES ARTOLA', role:'SOCIO ESTRATEGICO', img:'https://i.ibb.co/4RM4d8jk/LOGO-COSTA-INC-CORP-modified.png.png'}
+    ];
+    function renderTeam(){teamList.innerHTML=''; sampleTeam.forEach(p=>{const el=document.createElement('div');el.className='person';el.innerHTML=`<img src="${p.img}" alt="p"><div><strong>${p.name}</strong><div class="muted">${p.role}</div></div>`;teamList.appendChild(el)});}
+    renderTeam();
+
+    // Auth modal (guardar usuario en localStorage)
+    document.getElementById('createAccount').addEventListener('click', ()=>{
+      const email = document.getElementById('email').value.trim();
+      const name = document.getElementById('fullname').value.trim();
+      const birth = document.getElementById('birth').value;
+      const file = document.getElementById('profileFile').files[0];
+      if(!email||!name){alert('Completa correo y nombre');return}
+      const user = {email,name,birth};
+      if(file){const r=new FileReader(); r.onload=e=>{user.photo=e.target.result; saveUser(user);}; r.readAsDataURL(file);}else{saveUser(user)};
+    });
+    function saveUser(user){localStorage.setItem('user', JSON.stringify(user)); localStorage.setItem('userName', user.name); updateUserUI(); authModal.style.display='none';}
+    document.getElementById('closeAuth').addEventListener('click', ()=>authModal.style.display='none');
+
+    function updateUserUI(){const u = JSON.parse(localStorage.getItem('user')||'null'); if(!u) return; document.getElementById('usuarioNombre').textContent = u.name; document.getElementById('usuarioEmail').textContent = u.email; document.getElementById('miniAvatar').textContent = (u.name.split(' ').map(x=>x[0]).slice(0,2).join(''));
+      if(u.photo){document.getElementById('miniAvatar').style.background='transparent'; document.getElementById('miniAvatar').innerHTML = `<img src="${u.photo}" style="width:100%;height:100%;border-radius:8px;object-fit:cover"/>`}
+    }
+
+    // Show auth modal on first load if no user
+    if(!localStorage.getItem('user')){authModal.style.display='block'} else {updateUserUI();}
+
+    // small enhancements: double click logo to open auth modal
+    document.getElementById('splashLogo').addEventListener('dblclick', ()=>{authModal.style.display='block'});
+
+    // initial render messages
+    renderMessages();
+
+    // keyboard send for chat
+    document.getElementById('chatInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){document.getElementById('sendBtn').click()} });
+
+    // make views flex column
+    Object.values(views).forEach(v=>{v.style.flex='1';v.style.flexDirection='column'});
+
+    // Nota: Para metadatos reales del stream se requiere un *proxy servidor* que haga request ICY y exponga JSON con CORS.
+  </script>
+</body>
+</html>
